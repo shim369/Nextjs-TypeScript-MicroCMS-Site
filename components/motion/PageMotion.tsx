@@ -1,11 +1,15 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useRef, type ReactNode } from 'react'
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from '@/lib/gsap'
 
 /** 全ページ共通: セクション見出し / data-reveal / マグネットボタン */
 export default function PageMotion({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null)
+  // template は同じ階層内の移動（/articles → /articles/[id] など）では作り直されないため、
+  // URL が変わるたびに明示的に初期化し直す
+  const pathname = usePathname()
 
   useGSAP(
     (_ctx, contextSafe) => {
@@ -77,7 +81,7 @@ export default function PageMotion({ children }: { children: ReactNode }) {
         cleanups.forEach((fn) => fn())
       }
     },
-    { scope: root }
+    { scope: root, dependencies: [pathname], revertOnUpdate: true }
   )
 
   return <div ref={root}>{children}</div>
